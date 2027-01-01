@@ -64,3 +64,18 @@ def test_client_cannot_set_its_own_status(client):
     response = client.post("/tickets", json={**VALID, "status": "closed"})
 
     assert response.json()["status"] == "open"
+
+
+def test_delete_ticket_returns_204_and_then_404(client):
+    created = client.post("/tickets", json=VALID).json()
+
+    response = client.delete(f"/tickets/{created['id']}")
+
+    assert response.status_code == 204
+    assert client.get(f"/tickets/{created['id']}").status_code == 404
+
+
+def test_delete_missing_ticket_returns_404(client):
+    response = client.delete("/tickets/999")
+
+    assert response.status_code == 404

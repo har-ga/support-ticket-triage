@@ -23,3 +23,9 @@ def create_ticket(payload: TicketCreate):
 @app.get("/tickets", response_model=list[Ticket])
 def list_tickets():
     return list(store.tickets.values())
+
+@app.delete("/tickets/{ticket_id}",status_code=204)
+def delete_ticket(ticket_id: int):
+    if ticket_id not in store.tickets:
+        raise HTTPException(status_code=404, detail="Ticket not found" )
+    store.tickets.pop(ticket_id)
